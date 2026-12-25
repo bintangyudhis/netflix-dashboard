@@ -14,14 +14,10 @@
   if (typeof Chart !== "undefined") {
     Chart.defaults.font.family = "'Fira Sans', system-ui, sans-serif";
     Chart.defaults.font.size = 12;
+    Chart.defaults.color = "#a7a7b3";
     Chart.defaults.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
   }
 
-  // Strip judul berjalan
-  const stripTitles = ["Stranger Things", "Squid Game", "Wednesday", "Bridgerton", "Money Heist", "KPop Demon Hunters", "The Night Agent", "Emily in Paris"];
-  const track = document.getElementById("logoTrack");
-  const items = stripTitles.map(t => `<span class="logo-item"><b>▶</b> ${t}</span>`).join("");
-  track.innerHTML = items + items + items + items;
 
   let barChart, scatterChart;
   const hasChart = typeof Chart !== "undefined";
@@ -39,7 +35,7 @@
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
       plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmt.format(c.parsed.y)} juta jam` } } },
-      scales: { y: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(12,45,72,.08)" } }, x: { ticks: { maxTicksLimit: 11 }, grid: { display: false } } }
+      scales: { y: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(255,255,255,.08)" } }, x: { ticks: { maxTicksLimit: 11 }, grid: { display: false } } }
     }
   });
 
@@ -47,7 +43,7 @@
     type: "doughnut",
     data: {
       labels: Object.keys(COLORS).map(c => D.labels[c]),
-      datasets: [{ data: Object.keys(COLORS).map(c => Math.round(D.share[c] / 1e6)), backgroundColor: Object.values(COLORS), borderColor: "#fff", borderWidth: 3 }]
+      datasets: [{ data: Object.keys(COLORS).map(c => Math.round(D.share[c] / 1e6)), backgroundColor: Object.values(COLORS), borderColor: "#17171d", borderWidth: 3 }]
     },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: "58%",
@@ -70,7 +66,7 @@
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt.format(c.parsed.x)} juta jam tayang` } } },
-        scales: { x: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(12,45,72,.08)" } }, y: { grid: { display: false } } }
+        scales: { x: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(255,255,255,.08)" } }, y: { grid: { display: false } } }
       }
     };
     if (!hasChart) return;
@@ -87,8 +83,8 @@
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw.title}: ${c.parsed.x} minggu, ${fmt.format(c.parsed.y)} juta jam` } } },
         scales: {
-          x: { title: { display: true, text: "Minggu di Top 10" }, grid: { color: "rgba(12,45,72,.08)" } },
-          y: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(12,45,72,.08)" } }
+          x: { title: { display: true, text: "Minggu di Top 10" }, grid: { color: "rgba(255,255,255,.08)" } },
+          y: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(255,255,255,.08)" } }
         }
       }
     };
@@ -118,6 +114,114 @@
   select.addEventListener("change", refresh);
   search.addEventListener("input", () => renderTable(select.value, search.value.trim()));
   refresh();
+
+
+  // Poster judul di hero
+  const posterColors = ["#7f1d1d","#134e4a","#1e3a8a","#713f12","#581c87","#831843","#164e63","#3f3f46"];
+  const posterRow = document.getElementById("posterRow");
+  if (posterRow) {
+    posterRow.innerHTML = D.top.slice(0, 8).map((t, i) =>
+      `<div class="poster" style="background:linear-gradient(165deg,${posterColors[i]},#0b0b0f)">${t.title}<small>${fmt.format(Math.round(t.hours / 1e6))} jt jam tayang</small></div>`).join("");
+  }
+
+  // Globe 3D ringan: proyeksi ortografik di canvas, tanpa library 3D
+  (function globe() {
+    const canvas = document.getElementById("globeCanvas");
+    if (!canvas || !D.countries) return;
+    const ctx = canvas.getContext("2d");
+    const info = document.getElementById("globeInfo");
+    let rot = -100 * Math.PI / 180, tilt = 0.32, dragging = false, lastX = 0, lastY = 0, moved = 0;
+    let visible = true, selected = null, pillars = [];
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect();
+      canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    }
+    resize(); window.addEventListener("resize", resize);
+    function project(lon, lat, R, cx, cy) {
+      const lam = lon * Math.PI / 180 + rot, phi = lat * Math.PI / 180;
+      const x = Math.cos(phi) * Math.sin(lam);
+      const y = Math.sin(phi) * Math.cos(tilt) - Math.cos(phi) * Math.cos(lam) * Math.sin(tilt);
+      const z = Math.sin(phi) * Math.sin(tilt) + Math.cos(phi) * Math.cos(lam) * Math.cos(tilt);
+      return { x: cx + R * x, y: cy - R * y, z };
+    }
+    function draw() {
+      const W = canvas.width, H = canvas.height;
+      const R = Math.min(W, H) * 0.36, cx = W / 2, cy = H / 2;
+      ctx.clearRect(0, 0, W, H);
+      const grad = ctx.createRadialGradient(cx - R * .4, cy - R * .4, R * .1, cx, cy, R);
+      grad.addColorStop(0, "#2b2b38"); grad.addColorStop(.7, "#14141c"); grad.addColorStop(1, "#0a0a10");
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = "rgba(229,9,20,.5)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
+      ctx.fillStyle = "rgba(245,245,247,.5)";
+      for (const [lon, lat] of D.landDots) {
+        const p = project(lon, lat, R, cx, cy);
+        if (p.z > 0.02) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.15 * dpr, 0, 7); ctx.fill(); }
+      }
+      pillars = [];
+      const maxTop = Math.max(...D.countries.map(c => c.topWeeks));
+      for (const c of D.countries) {
+        const p = project(c.lon, c.lat, R, cx, cy);
+        if (p.z <= 0.05) continue;
+        const h = (14 + 64 * c.topWeeks / maxTop) * dpr;
+        const dx = (p.x - cx) / R, dy = (p.y - cy) / R;
+        const tipX = p.x + dx * h, tipY = p.y + dy * h;
+        const active = selected && selected.name === c.name;
+        ctx.strokeStyle = active ? "#ffd166" : "rgba(255,45,55,.85)";
+        ctx.lineWidth = (active ? 3.4 : 2.2) * dpr;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tipX, tipY); ctx.stroke();
+        ctx.beginPath(); ctx.arc(tipX, tipY, (active ? 4.6 : 3.2) * dpr, 0, 7);
+        ctx.fillStyle = active ? "#ffd166" : "#ff2d37"; ctx.fill();
+        pillars.push({ c, x: tipX, y: tipY });
+      }
+    }
+    function loop() {
+      if (visible && !dragging && !document.hidden) rot += 0.0016;
+      if (visible) draw();
+      requestAnimationFrame(loop);
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+    }
+    requestAnimationFrame(loop);
+    canvas.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      rot += dx * 0.005; tilt = Math.max(-1.1, Math.min(1.1, tilt + dy * 0.004));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener("pointerup", e => {
+      dragging = false;
+      if (moved > 6) return;
+      const r = canvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * dpr, my = (e.clientY - r.top) * dpr;
+      let best = null, bestD = 26 * dpr;
+      for (const p of pillars) {
+        const d = Math.hypot(p.x - mx, p.y - my);
+        if (d < bestD) { bestD = d; best = p.c; }
+      }
+      if (best) selectCountry(best);
+    });
+    function selectCountry(c) {
+      selected = c;
+      rot = -c.lon * Math.PI / 180;
+      info.innerHTML = `<strong>${c.name}</strong><br>Judul terkuat: ${c.topTitle}, ${c.topWeeks} minggu di peringkat 1.`;
+      document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.name === c.name));
+    }
+    const chips = document.getElementById("countryChips");
+    if (chips) {
+      const topCountries = [...D.countries].sort((a, b) => b.topWeeks - a.topWeeks).slice(0, 10);
+      chips.innerHTML = topCountries.map(c => `<button class="chip" data-name="${c.name}">${c.name} · ${c.topWeeks} mgg</button>`).join("");
+      chips.addEventListener("click", e => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        const c = D.countries.find(x => x.name === btn.dataset.name);
+        if (c) selectCountry(c);
+      });
+    }
+  })();
 
   // Count-up KPI
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
