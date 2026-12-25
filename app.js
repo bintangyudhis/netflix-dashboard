@@ -4,9 +4,9 @@
   const D = NETFLIX_DATA;
   const COLORS = {
     "Films (English)": "#e50914",
-    "Films (Non-English)": "#f97316",
-    "TV (English)": "#0284c7",
-    "TV (Non-English)": "#0f766e"
+    "Films (Non-English)": "#3db8ad",
+    "TV (English)": "#f0b64a",
+    "TV (Non-English)": "#6aa6ff"
   };
   const fmt = new Intl.NumberFormat("id-ID");
   const juta = v => fmt.format(Math.round(v / 1e6)) + " jt jam";
@@ -56,10 +56,13 @@
   }
 
   function renderBar(category) {
-    const rows = filtered(category).slice(0, 12);
-    document.getElementById("barTitle").textContent = category === "all"
+    renderBarRows(filtered(category), category === "all"
       ? "12 judul terpopuler sepanjang masa"
-      : "12 judul terpopuler, " + D.labels[category];
+      : "12 judul terpopuler, " + D.labels[category]);
+  }
+  function renderBarRows(allRows, title) {
+    const rows = allRows.slice(0, 12);
+    document.getElementById("barTitle").textContent = title;
     const config = {
       type: "bar",
       data: { labels: rows.map(t => t.title), datasets: [{ data: rows.map(t => Math.round(t.hours / 1e6)), backgroundColor: rows.map(t => COLORS[t.category]), borderRadius: 8 }] },
@@ -74,8 +77,9 @@
     else barChart = new Chart(document.getElementById("barChart"), config);
   }
 
-  function renderScatter(category) {
-    const rows = filtered(category).slice(0, 60);
+  function renderScatter(category) { renderScatterRows(filtered(category)); }
+  function renderScatterRows(allRows) {
+    const rows = allRows.slice(0, 60);
     const config = {
       type: "scatter",
       data: { datasets: [{ label: "Judul", data: rows.map(t => ({ x: t.weeks, y: Math.round(t.hours / 1e6), title: t.title })), backgroundColor: rows.map(t => COLORS[t.category] + "cc"), pointRadius: 5 }] },
@@ -93,12 +97,13 @@
     else scatterChart = new Chart(document.getElementById("scatterChart"), config);
   }
 
-  function renderTable(category, query) {
-    let rows = filtered(category);
+  function renderTable(category, query) { renderTableRows(filtered(category), query); }
+  function renderTableRows(allRows, query) {
+    let rows = allRows;
     if (query) rows = rows.filter(t => t.title.toLowerCase().includes(query.toLowerCase()));
     rows = rows.slice(0, 20);
     document.getElementById("tableBody").innerHTML = rows.map((t, i) =>
-      `<tr><td>${i + 1}</td><td><strong>${t.title}</strong></td><td>${D.labels[t.category]}</td><td>${t.best}</td><td>${t.weeks}</td><td>${juta(t.hours)}</td><td>${t.views ? fmt.format(Math.round(t.views / 1e6)) + " jt" : "–"}</td></tr>`
+      `<tr><td>${i + 1}</td><td><strong>${t.title}</strong></td><td><span class="badge ${t.category.startsWith("TV") ? "badge-tv" : "badge-film"}">${D.labels[t.category]}</span></td><td>${t.best}</td><td>${t.weeks}</td><td>${juta(t.hours)}</td><td>${t.views ? fmt.format(Math.round(t.views / 1e6)) + " jt" : "–"}</td></tr>`
     ).join("");
     document.getElementById("tableEmpty").hidden = rows.length > 0;
     document.getElementById("tableCount").textContent = rows.length + " judul teratas ditampilkan";
@@ -111,6 +116,34 @@
     renderScatter(select.value);
     renderTable(select.value, search.value.trim());
   }
+  let formatSel = "all", langSel = "all";
+  function applySegmented() {
+    select.value = (formatSel === "all" || langSel === "all") ? "all" : `${formatSel} (${langSel})`;
+    // format atau bahasa saja: saring dari data gabungan
+    if ((formatSel === "all") !== (langSel === "all")) {
+      const rows = D.top.filter(t =>
+        (formatSel === "all" || t.category.startsWith(formatSel)) &&
+        (langSel === "all" || t.category.includes(`(${langSel})`)));
+      renderBarRows(rows, "12 judul terpopuler, " + (formatSel === "all" ? (langSel === "English" ? "Inggris" : "Non-Inggris") : (formatSel === "Films" ? "Film" : "TV")));
+      renderScatterRows(rows);
+      renderTableRows(rows, search.value.trim());
+      return;
+    }
+    refresh();
+  }
+  document.querySelectorAll("#formatSeg button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#formatSeg button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); formatSel = b.dataset.format; applySegmented();
+  }));
+  document.querySelectorAll("#langSeg button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#langSeg button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); langSel = b.dataset.lang; applySegmented();
+  }));
+  document.getElementById("resetFilter").addEventListener("click", () => {
+    formatSel = "all"; langSel = "all";
+    document.querySelectorAll(".segmented button").forEach(x => x.classList.toggle("active", x.dataset.format === "all" || x.dataset.lang === "all"));
+    search.value = ""; refresh();
+  });
   select.addEventListener("change", refresh);
   search.addEventListener("input", () => renderTable(select.value, search.value.trim()));
   refresh();
@@ -207,6 +240,7 @@
     function selectCountry(c) {
       selected = c;
       rot = -c.lon * Math.PI / 180;
+      const side = document.getElementById("globeInfoSide"); if (side) side.innerHTML = `<strong>${c.name}</strong><br>Judul terkuat: ${c.topTitle}, ${c.topWeeks} minggu di peringkat 1.`;
       info.innerHTML = `<strong>${c.name}</strong><br>Judul terkuat: ${c.topTitle}, ${c.topWeeks} minggu di peringkat 1.`;
       document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.name === c.name));
     }

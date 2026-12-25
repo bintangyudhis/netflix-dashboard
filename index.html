@@ -40,23 +40,28 @@
   <p class="source-line">Sumber data: <a href="https://www.netflix.com/tudum/top10" target="_blank" rel="noopener">Netflix Tudum Top 10</a>, data resmi mingguan Netflix, 11.440 baris global dan Top 10 per negara untuk 94 negara.</p>
 
   <section class="kpi-strip" aria-label="Angka kunci">
-    <div class="kpi"><p class="kpi-label">Total jam tayang Top 10</p><p class="kpi-value"><span data-count="200.5" data-decimals="1">200,5</span> <span class="kpi-unit">miliar jam</span></p><p class="kpi-note">Akumulasi 286 minggu, 2021 sampai 2026</p></div>
+    <div class="kpi"><p class="kpi-label">Total jam tayang Top 10</p><p class="kpi-value"><span data-count="200.5" data-decimals="1">200,5</span> <span class="kpi-unit">miliar jam</span></p><div class="stack-bar"><span class="stack-tv" style="width:70.3%"></span><span class="stack-film" style="width:29.7%"></span></div><p class="stack-legend"><span class="amber">TV 70,3%</span><span class="red-text">Film 29,7%</span></p></div>
     <div class="kpi"><p class="kpi-label">Porsi Non-Inggris</p><p class="kpi-value"><span data-count="38">38</span> <span class="kpi-unit">%</span></p><p class="kpi-note">Film dan TV Non-Inggris dari total jam tayang</p></div>
     <div class="kpi"><p class="kpi-label">Rata-rata per minggu</p><p class="kpi-value"><span data-count="701">701</span> <span class="kpi-unit">juta jam</span></p><p class="kpi-note">Jam tayang Top 10 global tiap minggu</p></div>
     <div class="kpi"><p class="kpi-label">Judul unik Top 10</p><p class="kpi-value"><span data-count="3648">3.648</span> <span class="kpi-unit">judul</span></p><p class="kpi-note">94 negara, 11.440 baris data global</p></div>
   </section>
 
-  <div class="filter-row" id="chart">
-    <label for="categorySelect">Kategori</label>
-    <select id="categorySelect">
+  <section class="filter-panel" id="chart" aria-label="Filter dashboard">
+    <div class="filter-group"><p>Format</p><div class="segmented" id="formatSeg">
+      <button class="active" data-format="all">Semua</button><button data-format="Films">Film</button><button data-format="TV">TV</button>
+    </div></div>
+    <div class="filter-group"><p>Bahasa</p><div class="segmented" id="langSeg">
+      <button class="active" data-lang="all">Semua</button><button data-lang="English">Inggris</button><button data-lang="Non-English">Non-Inggris</button>
+    </div></div>
+    <button class="btn-reset" id="resetFilter">Reset</button>
+    <select id="categorySelect" hidden>
       <option value="all">Semua kategori</option>
       <option value="Films (English)">Film Inggris</option>
       <option value="Films (Non-English)">Film Non-Inggris</option>
       <option value="TV (English)">TV Inggris</option>
       <option value="TV (Non-English)">TV Non-Inggris</option>
     </select>
-    <span class="filter-note">Filter mengubah bar chart, scatter, dan tabel.</span>
-  </div>
+  </section>
 
   <section class="grid grid-main">
     <article class="card card-wide">
@@ -79,8 +84,13 @@
       </div>
       <p class="globe-info" id="globeInfo">Klik satu negara di globe.</p>
     </div>
-    <div class="globe-wrap"><canvas id="globeCanvas" aria-label="Globe 3D negara Netflix Top 10"></canvas></div>
-    <div class="country-chips" id="countryChips"></div>
+    <div class="globe-split">
+      <div class="globe-wrap"><canvas id="globeCanvas" aria-label="Globe 3D negara Netflix Top 10"></canvas><p class="globe-hint">Seret untuk putar, klik pilar negara</p></div>
+      <div class="globe-detail">
+        <div class="country-chips" id="countryChips"></div>
+        <p class="globe-info" id="globeInfoSide">Pilih negara untuk melihat judul terkuatnya.</p>
+      </div>
+    </div>
   </section>
 
   <section class="grid">
