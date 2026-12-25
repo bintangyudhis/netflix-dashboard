@@ -149,12 +149,17 @@
   refresh();
 
 
-  // Poster judul di hero
-  const posterColors = ["#7f1d1d","#134e4a","#1e3a8a","#713f12","#581c87","#831843","#164e63","#3f3f46"];
+  // Poster asli judul teratas di hero
+  const posterFiles = {
+    "Stranger Things": "stranger-things", "Squid Game": "squid-game",
+    "Bridgerton": "bridgerton", "Wednesday": "wednesday",
+    "Love Is Blind": "love-is-blind", "The Night Agent": "the-night-agent",
+    "Ginny & Georgia": "ginny-georgia", "You": "you"
+  };
   const posterRow = document.getElementById("posterRow");
   if (posterRow) {
     posterRow.innerHTML = D.top.slice(0, 8).map((t, i) =>
-      `<div class="poster" style="background:linear-gradient(165deg,${posterColors[i]},#0b0b0f)">${t.title}<small>${fmt.format(Math.round(t.hours / 1e6))} jt jam tayang</small></div>`).join("");
+      `<figure class="poster"><img src="assets/posters/${posterFiles[t.title]}.webp" alt="Poster ${t.title}" width="236" height="354" loading="${i < 4 ? "eager" : "lazy"}" decoding="async"><span class="poster-rank">${i + 1}</span><figcaption>${t.title}<small>${fmt.format(Math.round(t.hours / 1e6))} jt jam tayang</small></figcaption></figure>`).join("");
   }
 
   // Globe 3D ringan: proyeksi ortografik di canvas, tanpa library 3D

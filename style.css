@@ -148,3 +148,9 @@ td .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78
 .footer-bottom a:hover{color:var(--red2)}
 @media (max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.masthead-right .live-badge{display:none}.footer-grid{grid-template-columns:1fr}}
+.poster{position:relative;padding:0;overflow:hidden;background:#1e1e26}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.88))}
+.poster figcaption{position:absolute;z-index:2;left:12px;right:12px;bottom:11px}
+.poster figcaption small{display:block}
+.poster-rank{position:absolute;z-index:2;top:9px;left:9px;background:var(--red);color:#fff;font-family:Archivo,sans-serif;font-weight:900;font-size:.82rem;border-radius:7px;padding:2px 8px;box-shadow:0 6px 16px rgba(229,9,20,.5)}
