@@ -240,7 +240,7 @@
     if (!canvas || !D.countries) return;
     const ctx = canvas.getContext("2d");
     const info = document.getElementById("globeInfo");
-    let rot = -100 * Math.PI / 180, targetRot = null, tilt = 0.32, zoom = 1, paused = false, metric = "unique", dragging = false, lastX = 0, lastY = 0, moved = 0;
+    let rot = -100 * Math.PI / 180, targetRot = null, hoverCountry = null, tilt = 0.32, zoom = 1, paused = false, metric = "unique", dragging = false, lastX = 0, lastY = 0, moved = 0;
     let visible = true, selected = null, pillars = [];
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     function resize() {
@@ -263,11 +263,14 @@
       grad.addColorStop(0, "#2b2b38"); grad.addColorStop(.7, "#14141c"); grad.addColorStop(1, "#0a0a10");
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = grad; ctx.fill();
       ctx.strokeStyle = "rgba(229,9,20,.5)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
-      ctx.fillStyle = "rgba(96,116,155,.55)";
-      ctx.strokeStyle = "rgba(160,180,220,.35)"; ctx.lineWidth = .7 * dpr;
-      for (const ring of D.landPolys) {
+      ctx.lineWidth = .7 * dpr;
+      for (const poly of D.landPolys) {
+        const isSel = selected && poly.iso === selected.iso;
+        const isHover = hoverCountry && poly.iso === hoverCountry.iso;
+        ctx.fillStyle = isSel ? "rgba(229,9,20,.75)" : isHover ? "rgba(140,190,255,.75)" : "rgba(96,116,155,.55)";
+        ctx.strokeStyle = isSel ? "rgba(255,120,130,.8)" : "rgba(160,180,220,.35)";
         let started = false; ctx.beginPath();
-        for (const [lon, lat] of ring) {
+        for (const [lon, lat] of poly.pts) {
           const p = project(lon, lat, R, cx, cy);
           if (p.z <= 0) { started = false; continue; }
           if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
@@ -307,7 +310,7 @@
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         rot += diff * 0.08;
         if (Math.abs(diff) < 0.002) targetRot = null;
-      } else if (visible && !dragging && !paused && !document.hidden) rot += 0.0016;
+      } else if (visible && !dragging && !paused && !document.hidden) rot += 0.003;
       if (visible) draw();
       requestAnimationFrame(loop);
     }
@@ -327,9 +330,12 @@
           tooltip.hidden = false;
           tooltip.style.left = (e.clientX - rect.left + 14) + "px";
           tooltip.style.top = (e.clientY - rect.top + 14) + "px";
-          tooltip.innerHTML = `<strong>${indoNames[best.c.name] || best.c.name}</strong><span>Rekor: ${best.c.recordWeeks} minggu</span><span>Judul unik: ${fmt.format(best.c.uniqueTitles)}</span><span>Terlama: ${best.c.top5[0].title} (${best.c.top5[0].weeks} mgg)</span>`;
+          hoverCountry = best.c;
+          tooltip.innerHTML = metric === "unique"
+            ? `<strong>${indoNames[best.c.name] || best.c.name}</strong><span>Judul TV: ${fmt.format(best.c.tvUnique)} judul</span><span>Judul Film: ${fmt.format(best.c.filmUnique)} judul</span>`
+            : `<strong>${indoNames[best.c.name] || best.c.name}</strong><span>Rekor TV: ${best.c.tvRecord} minggu</span><span>Rekor Film: ${best.c.filmRecord} minggu</span>`;
           canvas.style.cursor = "pointer";
-        } else { if (tooltip) tooltip.hidden = true; canvas.style.cursor = "grab"; }
+        } else { hoverCountry = null; if (tooltip) tooltip.hidden = true; canvas.style.cursor = "grab"; }
         return;
       }
       if (tooltip) tooltip.hidden = true;
@@ -369,7 +375,7 @@
         const d = Math.hypot(dLon * Math.cos(clickLat * Math.PI / 180), c.lat - clickLat);
         if (d < nearD) { nearD = d; near = c; }
       }
-      if (near && nearD < 28) selectCountry(near);
+      if (near && nearD < 14) selectCountry(near);
     });
     const flagEmoji = iso => iso.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
     const indoNames = { Indonesia: "Indonesia", "South Korea": "Korea Selatan", Japan: "Jepang", "United States": "Amerika Serikat", "United Kingdom": "Inggris Raya", India: "India", Brazil: "Brasil" };
