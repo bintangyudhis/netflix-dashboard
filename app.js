@@ -312,7 +312,7 @@
 
   // Tilt 3D ringan mengikuti kursor, mati di sentuh dan reduced motion
   if (window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.querySelectorAll(".hero, .kpi, .insight").forEach(el => {
+    document.querySelectorAll(".hero, .kpi, .insight, .method-card").forEach(el => {
       const max = el.classList.contains("hero") ? 2.2 : 5;
       el.addEventListener("pointermove", e => {
         const r = el.getBoundingClientRect();

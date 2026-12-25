@@ -187,3 +187,15 @@ td .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78
 .method-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:12px;border-radius:12px;background:rgba(229,9,20,.14);border:1px solid rgba(229,9,20,.4);color:#ff8a91;font-size:1.2rem;font-weight:800;transition:transform .35s}
 .method-card:hover .method-icon{transform:rotate(-8deg) scale(1.12)}
 @media (prefers-reduced-motion:reduce){.mini-bars span,.spark polyline,.dot-globe{animation:none}.spark polyline{stroke-dashoffset:0}}
+
+/* Perbaikan KPI: tanpa garis merah atas, badge tidak menimpa label, 3D ringan */
+.kpi{border-top:1px solid var(--line);background:radial-gradient(220px 130px at 88% -10%,rgba(229,9,20,.16),transparent 65%),linear-gradient(165deg,#1a1d26,#12151b);box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.kpi-label{padding-right:104px;min-height:2.2em}
+.kpi-badge{top:14px;right:14px;white-space:nowrap}
+.kpi-value{text-shadow:0 6px 22px rgba(229,9,20,.28)}
+.mini-bars span{box-shadow:inset -3px 0 0 rgba(0,0,0,.35),inset 2px 0 0 rgba(255,255,255,.22)}
+.dot-globe{box-shadow:inset -8px -6px 14px rgba(0,0,0,.65),inset 5px 5px 10px rgba(255,255,255,.12),0 10px 22px rgba(0,0,0,.5)}
+.method-card{background:radial-gradient(260px 150px at 92% -20%,rgba(229,9,20,.13),transparent 65%),linear-gradient(165deg,#171a22,#12151b);box-shadow:0 16px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.04)}
+.method-icon{box-shadow:-5px 7px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);transform:perspective(400px) rotateY(-12deg) rotateX(6deg)}
+.method-card:hover .method-icon{transform:perspective(400px) rotateY(8deg) rotateX(-4deg) scale(1.12)}
+.insight{box-shadow:0 16px 38px rgba(0,0,0,.45)}
