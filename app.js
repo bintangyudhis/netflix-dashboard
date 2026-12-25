@@ -185,7 +185,7 @@
   document.getElementById("resetFilter").addEventListener("click", () => {
     formatSel = "all"; langSel = "all";
     document.querySelectorAll(".segmented button").forEach(x => x.classList.toggle("active", x.dataset.format === "all" || x.dataset.lang === "all"));
-    search.value = ""; refresh();
+    search.value = ""; select.value = "all"; refresh();
   });
   select.addEventListener("change", refresh);
   search.addEventListener("input", () => renderTable(select.value, search.value.trim()));
