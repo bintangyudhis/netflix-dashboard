@@ -234,27 +234,31 @@
       grad.addColorStop(0, "#2b2b38"); grad.addColorStop(.7, "#14141c"); grad.addColorStop(1, "#0a0a10");
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = grad; ctx.fill();
       ctx.strokeStyle = "rgba(229,9,20,.5)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
-      ctx.fillStyle = "rgba(245,245,247,.5)";
       for (const [lon, lat] of D.landDots) {
         const p = project(lon, lat, R, cx, cy);
-        if (p.z > 0.02) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.15 * dpr, 0, 7); ctx.fill(); }
+        const alpha = Math.max(0, Math.min(.55, (p.z + .25) * .7));
+        if (alpha <= .02) continue;
+        ctx.fillStyle = `rgba(245,245,247,${alpha})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.15 * dpr, 0, 7); ctx.fill();
       }
       pillars = [];
       const metricVal = c => metric === "unique" ? c.uniqueTitles : c.recordWeeks;
       const maxTop = Math.max(...D.countries.map(metricVal));
-      for (const c of D.countries) {
-        const p = project(c.lon, c.lat, R, cx, cy);
-        if (p.z <= 0.05) continue;
+      const sorted = [...D.countries].map(c => ({ c, p: project(c.lon, c.lat, R, cx, cy) })).sort((a, b) => a.p.z - b.p.z);
+      for (const { c, p } of sorted) {
         const h = (12 + 66 * metricVal(c) / maxTop) * dpr;
         const dx = (p.x - cx) / R, dy = (p.y - cy) / R;
         const tipX = p.x + dx * h, tipY = p.y + dy * h;
         const active = selected && selected.name === c.name;
-        ctx.strokeStyle = active ? "#ffffff" : (c.recordCategory === "TV" ? "rgba(240,182,74,.9)" : "rgba(255,45,55,.9)");
+        const fade = active ? 1 : Math.max(.14, Math.min(1, (p.z + .55) / 1.1));
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = active ? "#ffffff" : (c.recordCategory === "TV" ? "#f0b64a" : "#ff2d37");
         ctx.lineWidth = (active ? 3.4 : 2.2) * dpr;
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tipX, tipY); ctx.stroke();
         ctx.beginPath(); ctx.arc(tipX, tipY, (active ? 4.6 : 3.2) * dpr, 0, 7);
         ctx.fillStyle = active ? "#ffffff" : (c.recordCategory === "TV" ? "#f0b64a" : "#ff2d37"); ctx.fill();
-        pillars.push({ c, x: tipX, y: tipY });
+        ctx.globalAlpha = 1;
+        pillars.push({ c, x: tipX, y: tipY, z: p.z });
       }
     }
     function loop() {
@@ -267,8 +271,23 @@
     }
     requestAnimationFrame(loop);
     canvas.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    const tooltip = document.getElementById("globeTooltip");
     canvas.addEventListener("pointermove", e => {
-      if (!dragging) return;
+      if (!dragging) {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * dpr, my = (e.clientY - rect.top) * dpr;
+        let best = null, bd = 1e9;
+        for (const pl of pillars) { const d = Math.hypot(pl.x - mx, pl.y - my); if (d < bd) { bd = d; best = pl; } }
+        if (best && bd < 70 * dpr && tooltip) {
+          tooltip.hidden = false;
+          tooltip.style.left = (e.clientX - rect.left + 14) + "px";
+          tooltip.style.top = (e.clientY - rect.top + 14) + "px";
+          tooltip.innerHTML = `<strong>${indoNames[best.c.name] || best.c.name}</strong><span>Rekor: ${best.c.recordWeeks} minggu</span><span>Judul unik: ${fmt.format(best.c.uniqueTitles)}</span><span>Terlama: ${best.c.top5[0].title} (${best.c.top5[0].weeks} mgg)</span>`;
+          canvas.style.cursor = "pointer";
+        } else { if (tooltip) tooltip.hidden = true; canvas.style.cursor = "grab"; }
+        return;
+      }
+      if (tooltip) tooltip.hidden = true;
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       moved += Math.abs(dx) + Math.abs(dy);
       rot += dx * 0.005; tilt = Math.max(-1.1, Math.min(1.1, tilt + dy * 0.004));

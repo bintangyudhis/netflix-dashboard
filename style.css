@@ -240,3 +240,6 @@ td .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78
 .method-body p{color:var(--muted);line-height:1.65;margin:0}
 .method-meta{margin-top:16px!important;color:#ff8a91!important;font-weight:700;font-size:.88rem}
 @media (max-width:640px){.method-poster{width:96px}.method-body{padding:18px}}
+.globe-tooltip{position:absolute;z-index:5;background:rgba(8,9,12,.94);border:1px solid var(--line);border-radius:12px;padding:12px 16px;pointer-events:none;box-shadow:0 16px 38px rgba(0,0,0,.55);max-width:270px}
+.globe-tooltip strong{display:block;margin-bottom:5px}
+.globe-tooltip span{display:block;color:var(--muted);font-size:.86rem;line-height:1.55}

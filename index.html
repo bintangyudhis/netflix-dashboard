@@ -7,7 +7,7 @@
 <meta name="description" content="Dashboard jam tayang Netflix Global Top 10 dari data resmi Netflix Tudum, 2021 sampai 2026, dengan peta globe 3D 94 negara.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="masthead">
@@ -87,7 +87,7 @@
       </div>
     </div>
     <div class="globe-split">
-      <div class="globe-wrap"><canvas id="globeCanvas" aria-label="Globe 3D negara Netflix Top 10"></canvas><p class="globe-hint">Seret untuk putar, klik negara atau pilar</p><div class="globe-legend"><span><i class="dot amber-dot"></i>Rekor TV</span><span><i class="dot red-dot"></i>Rekor Film</span><span><i class="dot white-dot"></i>Dipilih</span></div><div class="globe-controls"><button id="globeZoomIn" aria-label="Perbesar globe">+</button><button id="globeZoomOut" aria-label="Perkecil globe">−</button><button id="globePause" aria-label="Jeda putaran globe">⏸</button></div></div>
+      <div class="globe-wrap"><canvas id="globeCanvas" aria-label="Globe 3D negara Netflix Top 10"></canvas><p class="globe-hint">Seret untuk putar, klik negara atau pilar</p><div class="globe-tooltip" id="globeTooltip" hidden></div><div class="globe-legend"><span><i class="dot amber-dot"></i>Rekor TV</span><span><i class="dot red-dot"></i>Rekor Film</span><span><i class="dot white-dot"></i>Dipilih</span></div><div class="globe-controls"><button id="globeZoomIn" aria-label="Perbesar globe">+</button><button id="globeZoomOut" aria-label="Perkecil globe">−</button><button id="globePause" aria-label="Jeda putaran globe">⏸</button></div></div>
       <div class="globe-detail">
         <div class="country-chips" id="countryChips"></div>
         <div id="globeDetail"></div>
