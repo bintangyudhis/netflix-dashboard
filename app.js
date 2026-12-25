@@ -163,7 +163,7 @@
     if (!canvas || !D.countries) return;
     const ctx = canvas.getContext("2d");
     const info = document.getElementById("globeInfo");
-    let rot = -100 * Math.PI / 180, tilt = 0.32, dragging = false, lastX = 0, lastY = 0, moved = 0;
+    let rot = -100 * Math.PI / 180, tilt = 0.32, zoom = 1, paused = false, dragging = false, lastX = 0, lastY = 0, moved = 0;
     let visible = true, selected = null, pillars = [];
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     function resize() {
@@ -180,7 +180,7 @@
     }
     function draw() {
       const W = canvas.width, H = canvas.height;
-      const R = Math.min(W, H) * 0.36, cx = W / 2, cy = H / 2;
+      const R = Math.min(W, H) * 0.36 * zoom, cx = W / 2, cy = H / 2;
       ctx.clearRect(0, 0, W, H);
       const grad = ctx.createRadialGradient(cx - R * .4, cy - R * .4, R * .1, cx, cy, R);
       grad.addColorStop(0, "#2b2b38"); grad.addColorStop(.7, "#14141c"); grad.addColorStop(1, "#0a0a10");
@@ -209,7 +209,7 @@
       }
     }
     function loop() {
-      if (visible && !dragging && !document.hidden) rot += 0.0016;
+      if (visible && !dragging && !paused && !document.hidden) rot += 0.0016;
       if (visible) draw();
       requestAnimationFrame(loop);
     }
@@ -244,6 +244,10 @@
       info.innerHTML = `<strong>${c.name}</strong><br>Judul terkuat: ${c.topTitle}, ${c.topWeeks} minggu di peringkat 1.`;
       document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.name === c.name));
     }
+    const zi = document.getElementById("globeZoomIn"), zo = document.getElementById("globeZoomOut"), pz = document.getElementById("globePause");
+    if (zi) zi.addEventListener("click", () => { zoom = Math.min(1.45, zoom + 0.12); });
+    if (zo) zo.addEventListener("click", () => { zoom = Math.max(0.7, zoom - 0.12); });
+    if (pz) pz.addEventListener("click", () => { paused = !paused; pz.textContent = paused ? "▶" : "⏸"; });
     const chips = document.getElementById("countryChips");
     if (chips) {
       const topCountries = [...D.countries].sort((a, b) => b.topWeeks - a.topWeeks).slice(0, 10);
@@ -256,6 +260,36 @@
       });
     }
   })();
+
+
+  // Tilt 3D ringan mengikuti kursor, mati di sentuh dan reduced motion
+  if (window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".hero, .kpi, .insight").forEach(el => {
+      const max = el.classList.contains("hero") ? 2.2 : 5;
+      el.addEventListener("pointermove", e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5;
+        const y = (e.clientY - r.top) / r.height - .5;
+        el.style.transform = `perspective(900px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`;
+        const n = el.querySelector(".hero-n");
+        if (n) n.style.transform = `translateY(-54%) skewX(-6deg) translate(${x * -18}px, ${y * -12}px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+  }
+  // Menu navbar aktif mengikuti posisi scroll
+  const navLinks = document.querySelectorAll(".masthead nav a");
+  if ("IntersectionObserver" in window && navLinks.length) {
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    ["overview", "chart", "globe", "tabel", "sumber"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) spy.observe(el);
+    });
+  }
 
   // Count-up KPI
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
