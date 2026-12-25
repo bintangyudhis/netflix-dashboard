@@ -265,8 +265,8 @@
       ctx.strokeStyle = "rgba(229,9,20,.5)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
       ctx.lineWidth = .7 * dpr;
       for (const poly of D.landPolys) {
-        const isSel = selected && poly.iso === selected.iso;
-        const isHover = hoverCountry && poly.iso === hoverCountry.iso;
+        const isSel = selected && poly.iso === selected.iso3;
+        const isHover = hoverCountry && poly.iso === hoverCountry.iso3;
         ctx.fillStyle = isSel ? "rgba(229,9,20,.75)" : isHover ? "rgba(140,190,255,.75)" : "rgba(96,116,155,.55)";
         ctx.strokeStyle = isSel ? "rgba(255,120,130,.8)" : "rgba(160,180,220,.35)";
         let started = false; ctx.beginPath();
