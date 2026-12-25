@@ -68,40 +68,60 @@
       ? "12 judul terpopuler sepanjang masa"
       : "12 judul terpopuler, " + D.labels[category]);
   }
+  let barMetric = "hours", scatterMetric = "weeks", currentRows = D.top;
+  function seasonRows() {
+    return D.seasonTop.filter(t =>
+      (formatSel === "all" || t.category.startsWith(formatSel)) &&
+      (langSel === "all" || t.category.includes(`(${langSel})`)));
+  }
   function renderBarRows(allRows, title) {
-    const rows = allRows.slice(0, 12);
-    document.getElementById("barTitle").textContent = title;
+    currentRows = allRows;
+    const sRows = [...seasonRows()].sort((a, b) => b[barMetric] - a[barMetric]);
+    const rows = sRows.slice(0, 12);
+    document.getElementById("barTitle").textContent = barMetric === "views" ? "Top 12 Judul menurut Views 2021-2026" : "Top 12 Judul menurut Jam Tayang 2021-2026";
+    const foot = document.getElementById("barFoot");
+    if (foot && rows[0]) foot.innerHTML = barMetric === "views"
+      ? `<strong>${rows[0].title}</strong> memuncaki peringkat dengan <strong>${(rows[0].views / 1e6).toFixed(1).replace(".", ",")} juta views</strong> dan bertahan ${rows[0].weeks} minggu di Top 10.`
+      : `<strong>${rows[0].title}</strong> memuncaki peringkat dengan <strong>${fmt.format(Math.round(rows[0].hours / 1e6))} juta jam tayang</strong> dan bertahan ${rows[0].weeks} minggu di Top 10.`;
     const config = {
       type: "bar",
-      data: { labels: rows.map(t => t.title), datasets: [{ data: rows.map(t => Math.round(t.hours / 1e6)), backgroundColor: rows.map(t => COLORS[t.category]), borderRadius: 8 }] },
+      data: { labels: rows.map(t => t.title), datasets: [{ data: rows.map(t => Math.round(t[barMetric] / 1e6)), backgroundColor: rows.map(t => t.category.startsWith("Films") ? "#e50914" : COLORS[t.category]), borderRadius: 6 }] },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt.format(c.parsed.x)} juta jam tayang` } } },
-        scales: { x: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(255,255,255,.08)" } }, y: { grid: { display: false } } }
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt.format(c.parsed.x)} juta ${barMetric === "views" ? "views" : "jam tayang"}` } } },
+        scales: { x: { title: { display: true, text: barMetric === "views" ? "Juta views" : "Juta jam tayang" }, grid: { color: "rgba(255,255,255,.08)" } }, y: { grid: { display: false } } }
       }
     };
     if (!hasChart) return;
-    if (barChart) { barChart.data = config.data; barChart.update(); }
+    if (barChart) { barChart.data = config.data; barChart.options = config.options; barChart.update(); }
     else barChart = new Chart(document.getElementById("barChart"), config);
   }
 
   function renderScatter(category) { renderScatterRows(filtered(category)); }
   function renderScatterRows(allRows) {
-    const rows = allRows.slice(0, 60);
+    const rows = seasonRows().slice(0, 90);
+    const titleEl = document.getElementById("scatterTitle");
+    if (titleEl) titleEl.textContent = scatterMetric === "runtime" ? "Durasi vs Views 2021-2026" : "Minggu di Top 10 vs Jam Tayang 2021-2026";
+    const sFoot = document.getElementById("scatterFoot");
+    const longest = [...rows].sort((a, b) => b.weeks - a.weeks)[0];
+    if (sFoot && longest) sFoot.innerHTML = `<strong>${longest.title}</strong> mencatat daya tahan terlama pada filter ini dengan <strong>${longest.weeks} minggu</strong> di Top 10 Global.`;
     const config = {
       type: "scatter",
-      data: { datasets: [{ label: "Judul", data: rows.map(t => ({ x: t.weeks, y: Math.round(t.hours / 1e6), title: t.title })), backgroundColor: rows.map(t => COLORS[t.category] + "cc"), pointRadius: 5 }] },
+      data: { datasets: [
+        { label: "Serial TV", data: rows.filter(t => t.category.startsWith("TV")).map(t => ({ x: scatterMetric === "runtime" ? t.runtime : t.weeks, y: Math.round((scatterMetric === "runtime" ? t.views : t.hours) / 1e6), title: t.title })), backgroundColor: "rgba(240,182,74,.85)", pointRadius: 5 },
+        { label: "Film", data: rows.filter(t => t.category.startsWith("Films")).map(t => ({ x: scatterMetric === "runtime" ? t.runtime : t.weeks, y: Math.round((scatterMetric === "runtime" ? t.views : t.hours) / 1e6), title: t.title })), backgroundColor: "rgba(255,45,55,.9)", pointRadius: 5 }
+      ] },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw.title}: ${c.parsed.x} minggu, ${fmt.format(c.parsed.y)} juta jam` } } },
+        plugins: { legend: { position: "top", align: "start" }, tooltip: { callbacks: { label: c => ` ${c.raw.title}: ${c.parsed.x} ${scatterMetric === "runtime" ? "jam durasi" : "minggu"}, ${fmt.format(c.parsed.y)} juta ${scatterMetric === "runtime" ? "views" : "jam"}` } } },
         scales: {
-          x: { title: { display: true, text: "Minggu di Top 10" }, grid: { color: "rgba(255,255,255,.08)" } },
-          y: { title: { display: true, text: "Juta jam tayang" }, grid: { color: "rgba(255,255,255,.08)" } }
+          x: { title: { display: true, text: scatterMetric === "runtime" ? "Durasi, jam" : "Kumulatif Minggu di Top 10" }, grid: { color: "rgba(255,255,255,.08)" } },
+          y: { title: { display: true, text: scatterMetric === "runtime" ? "Views, juta" : "Jam Tayang, juta jam" }, grid: { color: "rgba(255,255,255,.08)" } }
         }
       }
     };
     if (!hasChart) return;
-    if (scatterChart) { scatterChart.data = config.data; scatterChart.update(); }
+    if (scatterChart) { scatterChart.data = config.data; scatterChart.options = config.options; scatterChart.update(); }
     else scatterChart = new Chart(document.getElementById("scatterChart"), config);
   }
 
@@ -187,6 +207,15 @@
     document.querySelectorAll(".segmented button").forEach(x => x.classList.toggle("active", x.dataset.format === "all" || x.dataset.lang === "all"));
     search.value = ""; select.value = "all"; refresh();
   });
+  document.querySelectorAll("#barMetric button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#barMetric button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); barMetric = b.dataset.metric; renderBarRows(currentRows, "");
+    if (barChart) barChart.options = barChart.options;
+  }));
+  document.querySelectorAll("#scatterMetric button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#scatterMetric button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); scatterMetric = b.dataset.metric; renderScatterRows(currentRows);
+  }));
   select.addEventListener("change", refresh);
   search.addEventListener("input", () => renderTable(select.value, search.value.trim()));
   refresh();
@@ -234,6 +263,17 @@
       grad.addColorStop(0, "#2b2b38"); grad.addColorStop(.7, "#14141c"); grad.addColorStop(1, "#0a0a10");
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = grad; ctx.fill();
       ctx.strokeStyle = "rgba(229,9,20,.5)"; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
+      ctx.fillStyle = "rgba(96,116,155,.55)";
+      ctx.strokeStyle = "rgba(160,180,220,.35)"; ctx.lineWidth = .7 * dpr;
+      for (const ring of D.landPolys) {
+        let started = false; ctx.beginPath();
+        for (const [lon, lat] of ring) {
+          const p = project(lon, lat, R, cx, cy);
+          if (p.z <= 0) { started = false; continue; }
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.fill(); ctx.stroke();
+      }
       for (const [lon, lat] of D.landDots) {
         const p = project(lon, lat, R, cx, cy);
         const alpha = Math.max(0, Math.min(.55, (p.z + .25) * .7));

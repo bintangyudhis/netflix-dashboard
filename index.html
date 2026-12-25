@@ -7,7 +7,7 @@
 <meta name="description" content="Dashboard jam tayang Netflix Global Top 10 dari data resmi Netflix Tudum, 2021 sampai 2026, dengan peta globe 3D 94 negara.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="masthead">
@@ -97,14 +97,16 @@
 
   <section class="grid">
     <article class="card card-wide">
-      <h2 id="barTitle">12 judul terpopuler sepanjang masa</h2>
-      <p class="card-note">Total jam tayang selama berada di Global Top 10, dalam juta jam.</p>
+      <div class="card-head"><h2 id="barTitle">Top 12 Judul menurut Jam Tayang 2021-2026</h2><div class="segmented" id="barMetric"><button class="active" data-metric="hours">Jam Tayang</button><button data-metric="views">Views</button></div></div>
+      <p class="card-note" id="barNote">Total jam tayang selama berada di Global Top 10, dalam juta jam.</p>
       <div class="chart-box tall"><canvas id="barChart" aria-label="Bar chart judul terpopuler"></canvas></div>
+      <p class="chart-foot" id="barFoot"></p>
     </article>
     <article class="card">
-      <h2>Daya tahan vs jam tayang</h2>
-      <p class="card-note">Makin lama bertahan di Top 10, makin besar total jam tayangnya.</p>
+      <div class="card-head"><h2 id="scatterTitle">Minggu di Top 10 vs Jam Tayang 2021-2026</h2><div class="segmented" id="scatterMetric"><button class="active" data-metric="weeks">Minggu vs Jam</button><button data-metric="runtime">Durasi vs Views</button></div></div>
+      <p class="card-note">Titik kuning Serial TV, titik merah Film. Makin lama bertahan di Top 10, makin besar total jam tayangnya.</p>
       <div class="chart-box"><canvas id="scatterChart" aria-label="Scatter plot daya tahan melawan jam tayang"></canvas></div>
+      <p class="chart-foot" id="scatterFoot"></p>
     </article>
   </section>
 
