@@ -240,7 +240,7 @@
     if (!canvas || !D.countries) return;
     const ctx = canvas.getContext("2d");
     const info = document.getElementById("globeInfo");
-    let rot = -100 * Math.PI / 180, tilt = 0.32, zoom = 1, paused = false, metric = "unique", dragging = false, lastX = 0, lastY = 0, moved = 0;
+    let rot = -100 * Math.PI / 180, targetRot = null, tilt = 0.32, zoom = 1, paused = false, metric = "unique", dragging = false, lastX = 0, lastY = 0, moved = 0;
     let visible = true, selected = null, pillars = [];
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     function resize() {
@@ -302,7 +302,12 @@
       }
     }
     function loop() {
-      if (visible && !dragging && !paused && !document.hidden) rot += 0.0016;
+      if (targetRot !== null && !dragging) {
+        let diff = targetRot - rot;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        rot += diff * 0.08;
+        if (Math.abs(diff) < 0.002) targetRot = null;
+      } else if (visible && !dragging && !paused && !document.hidden) rot += 0.0016;
       if (visible) draw();
       requestAnimationFrame(loop);
     }
@@ -310,7 +315,7 @@
       new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
     }
     requestAnimationFrame(loop);
-    canvas.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointerdown", e => { dragging = true; targetRot = null; moved = 0; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
     const tooltip = document.getElementById("globeTooltip");
     canvas.addEventListener("pointermove", e => {
       if (!dragging) {
@@ -370,7 +375,7 @@
     const indoNames = { Indonesia: "Indonesia", "South Korea": "Korea Selatan", Japan: "Jepang", "United States": "Amerika Serikat", "United Kingdom": "Inggris Raya", India: "India", Brazil: "Brasil" };
     function selectCountry(c) {
       selected = c;
-      rot = -c.lon * Math.PI / 180;
+      targetRot = -c.lon * Math.PI / 180;
       const latTxt = Math.abs(c.lat).toFixed(1).replace(".", ",") + "°" + (c.lat < 0 ? "S" : "N");
       const lonTxt = Math.abs(c.lon).toFixed(1).replace(".", ",") + "°" + (c.lon < 0 ? "W" : "E");
       const detail = document.getElementById("globeDetail");
