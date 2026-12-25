@@ -43,10 +43,10 @@
   <p class="source-line">Sumber data: <a href="https://www.netflix.com/tudum/top10" target="_blank" rel="noopener">Netflix Tudum Top 10</a>, data resmi mingguan Netflix, 11.440 baris global dan Top 10 per negara untuk 94 negara.</p>
 
   <section class="kpi-strip" aria-label="Angka kunci">
-    <div class="kpi"><p class="kpi-label">Total jam tayang Top 10</p><p class="kpi-value"><span data-count="200.5" data-decimals="1">200,5</span> <span class="kpi-unit">miliar jam</span></p><div class="stack-bar"><span class="stack-tv" style="width:70.3%"></span><span class="stack-film" style="width:29.7%"></span></div><p class="stack-legend"><span class="amber">TV 70,3%</span><span class="red-text">Film 29,7%</span></p></div>
-    <div class="kpi"><p class="kpi-label">Porsi Non-Inggris</p><p class="kpi-value"><span data-count="38">38</span> <span class="kpi-unit">%</span></p><p class="kpi-note">Film dan TV Non-Inggris dari total jam tayang</p></div>
-    <div class="kpi"><p class="kpi-label">Rata-rata per minggu</p><p class="kpi-value"><span data-count="701">701</span> <span class="kpi-unit">juta jam</span></p><p class="kpi-note">Jam tayang Top 10 global tiap minggu</p></div>
-    <div class="kpi"><p class="kpi-label">Judul unik Top 10</p><p class="kpi-value"><span data-count="3648">3.648</span> <span class="kpi-unit">judul</span></p><p class="kpi-note">94 negara, 11.440 baris data global</p></div>
+    <div class="kpi"><span class="kpi-badge">286 minggu</span><p class="kpi-label">Total jam tayang Top 10</p><p class="kpi-value"><span data-count="200.5" data-decimals="1">200,5</span> <span class="kpi-unit">miliar jam</span></p><div class="stack-bar"><span class="stack-tv" style="width:70.3%"></span><span class="stack-film" style="width:29.7%"></span></div><p class="stack-legend"><span class="amber">TV 70,3%</span><span class="red-text">Film 29,7%</span></p></div>
+    <div class="kpi"><span class="kpi-badge amber-badge">Squid Game</span><p class="kpi-label">Porsi Non-Inggris</p><p class="kpi-value"><span data-count="38">38</span> <span class="kpi-unit">%</span></p><p class="kpi-note">Film dan TV Non-Inggris dari total jam tayang</p><div class="mini-bars" aria-hidden="true"><span style="--h:38%"></span><span style="--h:62%"></span><span style="--h:48%"></span><span style="--h:80%"></span><span style="--h:66%"></span><span style="--h:95%"></span></div></div>
+    <div class="kpi"><span class="kpi-badge">Top 10</span><p class="kpi-label">Rata-rata per minggu</p><p class="kpi-value"><span data-count="701">701</span> <span class="kpi-unit">juta jam</span></p><p class="kpi-note">Jam tayang Top 10 global tiap minggu</p><svg class="spark" viewBox="0 0 120 32" aria-hidden="true"><polyline points="0,24 18,14 36,20 54,8 72,16 90,6 108,12 120,4"/></svg></div>
+    <div class="kpi"><span class="kpi-badge amber-badge">94 negara</span><p class="kpi-label">Judul unik Top 10</p><p class="kpi-value"><span data-count="3648">3.648</span> <span class="kpi-unit">judul</span></p><p class="kpi-note">94 negara, 11.440 baris data global</p><div class="dot-globe" aria-hidden="true"></div></div>
   </section>
 
   <section class="filter-panel" id="chart" aria-label="Filter dashboard">
@@ -111,9 +111,9 @@
   <section class="insight-panel">
     <h2>Yang kelihatan dari datanya</h2>
     <div class="insight-grid">
-      <article class="insight"><p class="insight-num">01</p><h3>Serial mengalahkan film</h3><p>TV Inggris dan Non-Inggris menyumbang 70,3 persen jam tayang. Film hanya 29,7 persen.</p></article>
-      <article class="insight"><p class="insight-num">02</p><h3>Non-Inggris bukan pelengkap</h3><p>38 persen jam tayang datang dari judul Non-Inggris. Squid Game sendiri 5,05 miliar jam.</p></article>
-      <article class="insight"><p class="insight-num">03</p><h3>Daya tahan itu kunci</h3><p>Stranger Things bertahan 101 minggu di Top 10, jauh di atas judul lain, dan jadi nomor satu total.</p></article>
+      <article class="insight"><img class="insight-poster" src="assets/posters/stranger-things.webp" alt="" loading="lazy"><p class="insight-num">01</p><h3>Serial mengalahkan film</h3><p>TV Inggris dan Non-Inggris menyumbang 70,3 persen jam tayang. Film hanya 29,7 persen.</p></article>
+      <article class="insight"><img class="insight-poster" src="assets/posters/squid-game.webp" alt="" loading="lazy"><p class="insight-num">02</p><h3>Non-Inggris bukan pelengkap</h3><p>38 persen jam tayang datang dari judul Non-Inggris. Squid Game sendiri 5,05 miliar jam.</p></article>
+      <article class="insight"><img class="insight-poster" src="assets/posters/wednesday.webp" alt="" loading="lazy"><p class="insight-num">03</p><h3>Daya tahan itu kunci</h3><p>Stranger Things bertahan 101 minggu di Top 10, jauh di atas judul lain, dan jadi nomor satu total.</p></article>
     </div>
   </section>
 
@@ -134,10 +134,10 @@
   <section class="method" id="sumber">
     <h2>Dataset dan sumber data</h2>
     <div class="method-grid">
-      <div><h3>Dataset global</h3><p>Netflix Global Top 10 mingguan, 11.440 baris, 4 Juli 2021 sampai 20 Desember 2026. Empat kategori, peringkat 1 sampai 10 tiap minggu. Variabel: minggu, kategori, peringkat, judul, jam tayang, views, minggu kumulatif.</p></div>
-      <div><h3>Dataset per negara</h3><p>Top 10 mingguan untuk 94 negara, kategori Film dan TV. Dari sini dihitung judul terkuat tiap negara di peta 3D, yaitu judul yang paling lama bertahan di peringkat 1.</p></div>
-      <div><h3>Sumber resmi</h3><p><a href="https://www.netflix.com/tudum/top10" target="_blank" rel="noopener">netflix.com/tudum/top10</a>. Berkas mentah bebas diunduh tanpa login: <a href="https://www.netflix.com/tudum/top10/data/all-weeks-global.tsv" target="_blank" rel="noopener">all-weeks-global.tsv</a> dan <a href="https://www.netflix.com/tudum/top10/data/all-weeks-countries.tsv" target="_blank" rel="noopener">all-weeks-countries.tsv</a>.</p></div>
-      <div><h3>Catatan</h3><p>Jam tayang adalah jam yang dihabiskan penonton dalam minggu itu. Total views baru dicatat Netflix sejak 2023, jadi views judul lama kecil bukan karena sepi. Angka di dashboard adalah akumulasi selama judul berada di Top 10, bukan total sepanjang masa di luar Top 10.</p></div>
+      <div class="method-card"><span class="method-icon">▦</span><h3>Dataset global</h3><p>Netflix Global Top 10 mingguan, 11.440 baris, 4 Juli 2021 sampai 20 Desember 2026. Empat kategori, peringkat 1 sampai 10 tiap minggu. Variabel: minggu, kategori, peringkat, judul, jam tayang, views, minggu kumulatif.</p></div>
+      <div class="method-card"><span class="method-icon">◎</span><h3>Dataset per negara</h3><p>Top 10 mingguan untuk 94 negara, kategori Film dan TV. Dari sini dihitung judul terkuat tiap negara di peta 3D, yaitu judul yang paling lama bertahan di peringkat 1.</p></div>
+      <div class="method-card"><span class="method-icon">↗</span><h3>Sumber resmi</h3><p><a href="https://www.netflix.com/tudum/top10" target="_blank" rel="noopener">netflix.com/tudum/top10</a>. Berkas mentah bebas diunduh tanpa login: <a href="https://www.netflix.com/tudum/top10/data/all-weeks-global.tsv" target="_blank" rel="noopener">all-weeks-global.tsv</a> dan <a href="https://www.netflix.com/tudum/top10/data/all-weeks-countries.tsv" target="_blank" rel="noopener">all-weeks-countries.tsv</a>.</p></div>
+      <div class="method-card"><span class="method-icon">✎</span><h3>Catatan</h3><p>Jam tayang adalah jam yang dihabiskan penonton dalam minggu itu. Total views baru dicatat Netflix sejak 2023, jadi views judul lama kecil bukan karena sepi. Angka di dashboard adalah akumulasi selama judul berada di Top 10, bukan total sepanjang masa di luar Top 10.</p></div>
     </div>
   </section>
 </main>
