@@ -7,8 +7,7 @@ Kelompok 4 orang, bobot 25 persen nilai akhir, presentasi 10 menit.
 
 ## Demo
 
-- Dashboard live: https://netflix-dashboard-bintang.vercel.app
-- Domain sendiri: https://netflix.bintangyudhis.my.id
+- Dashboard live: https://netflix-top10-dashboard.vercel.app
 - Repository: https://github.com/bintangyudhis/netflix-dashboard
 
 ![Screenshot dashboard Netflix](docs/screenshot-dashboard.png)
@@ -88,7 +87,7 @@ Angka utamanya: 200,5 miliar jam tayang Top 10, rata-rata 701 juta jam per mingg
 
 Sesuai brief Proyek Akhir, yang dikumpulkan kelompok ini:
 
-1. Link URL dashboard publik: https://netflix-dashboard-bintang.vercel.app
+1. Link URL dashboard publik: https://netflix-top10-dashboard.vercel.app
 2. Repository GitHub publik berisi seluruh source code: https://github.com/bintangyudhis/netflix-dashboard
 3. README.md ini, sesuai template Bagian 5 brief
 4. Laporan singkat 4 halaman PDF, struktur Pendahuluan, Dataset, Visualisasi, Interaktif dan Animasi, Deployment, Kesimpulan, plus lembar deklarasi penggunaan AI
