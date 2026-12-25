@@ -211,7 +211,7 @@
     if (!canvas || !D.countries) return;
     const ctx = canvas.getContext("2d");
     const info = document.getElementById("globeInfo");
-    let rot = -100 * Math.PI / 180, tilt = 0.32, zoom = 1, paused = false, dragging = false, lastX = 0, lastY = 0, moved = 0;
+    let rot = -100 * Math.PI / 180, tilt = 0.32, zoom = 1, paused = false, metric = "unique", dragging = false, lastX = 0, lastY = 0, moved = 0;
     let visible = true, selected = null, pillars = [];
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     function resize() {
@@ -240,19 +240,20 @@
         if (p.z > 0.02) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.15 * dpr, 0, 7); ctx.fill(); }
       }
       pillars = [];
-      const maxTop = Math.max(...D.countries.map(c => c.topWeeks));
+      const metricVal = c => metric === "unique" ? c.uniqueTitles : c.recordWeeks;
+      const maxTop = Math.max(...D.countries.map(metricVal));
       for (const c of D.countries) {
         const p = project(c.lon, c.lat, R, cx, cy);
         if (p.z <= 0.05) continue;
-        const h = (14 + 64 * c.topWeeks / maxTop) * dpr;
+        const h = (12 + 66 * metricVal(c) / maxTop) * dpr;
         const dx = (p.x - cx) / R, dy = (p.y - cy) / R;
         const tipX = p.x + dx * h, tipY = p.y + dy * h;
         const active = selected && selected.name === c.name;
-        ctx.strokeStyle = active ? "#ffd166" : "rgba(255,45,55,.85)";
+        ctx.strokeStyle = active ? "#ffffff" : (c.recordCategory === "TV" ? "rgba(240,182,74,.9)" : "rgba(255,45,55,.9)");
         ctx.lineWidth = (active ? 3.4 : 2.2) * dpr;
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tipX, tipY); ctx.stroke();
         ctx.beginPath(); ctx.arc(tipX, tipY, (active ? 4.6 : 3.2) * dpr, 0, 7);
-        ctx.fillStyle = active ? "#ffd166" : "#ff2d37"; ctx.fill();
+        ctx.fillStyle = active ? "#ffffff" : (c.recordCategory === "TV" ? "#f0b64a" : "#ff2d37"); ctx.fill();
         pillars.push({ c, x: tipX, y: tipY });
       }
     }
@@ -285,21 +286,40 @@
       }
       if (best) selectCountry(best);
     });
+    const flagEmoji = iso => iso.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+    const indoNames = { Indonesia: "Indonesia", "South Korea": "Korea Selatan", Japan: "Jepang", "United States": "Amerika Serikat", "United Kingdom": "Inggris Raya", India: "India", Brazil: "Brasil" };
     function selectCountry(c) {
       selected = c;
       rot = -c.lon * Math.PI / 180;
-      const side = document.getElementById("globeInfoSide"); if (side) side.innerHTML = `<strong>${c.name}</strong><br>Judul terkuat: ${c.topTitle}, ${c.topWeeks} minggu di peringkat 1.`;
-      info.innerHTML = `<strong>${c.name}</strong><br>Judul terkuat: ${c.topTitle}, ${c.topWeeks} minggu di peringkat 1.`;
+      const latTxt = Math.abs(c.lat).toFixed(1).replace(".", ",") + "°" + (c.lat < 0 ? "S" : "N");
+      const lonTxt = Math.abs(c.lon).toFixed(1).replace(".", ",") + "°" + (c.lon < 0 ? "W" : "E");
+      const detail = document.getElementById("globeDetail");
+      if (detail) detail.innerHTML = `
+        <div class="country-head"><span class="country-flag">${flagEmoji(c.iso)}</span>
+          <div><h3>${indoNames[c.name] || c.name}</h3><p class="country-coords">${latTxt} ${lonTxt}</p></div>
+          <span class="period-badge">2021-2026</span></div>
+        <div class="country-stats">
+          <div><p>Judul Unik Top 10</p><strong>${fmt.format(c.uniqueTitles)} judul</strong></div>
+          <div><p>Rekor Bertahan</p><strong>${c.recordWeeks} minggu</strong></div>
+        </div>
+        <p class="top5-title">Judul Terlama di ${indoNames[c.name] || c.name}</p>
+        ${c.top5.map((t, i) => `<div class="top5-row"><span class="rank">#${i + 1}</span><span class="ttl">${t.title}</span><span class="badge ${t.category === "TV" ? "badge-tv" : "badge-film"}">${t.category}</span><span class="wks">${t.weeks} mgg</span></div>`).join("")}`;
       document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.name === c.name));
     }
     const zi = document.getElementById("globeZoomIn"), zo = document.getElementById("globeZoomOut"), pz = document.getElementById("globePause");
     if (zi) zi.addEventListener("click", () => { zoom = Math.min(1.45, zoom + 0.12); });
     if (zo) zo.addEventListener("click", () => { zoom = Math.max(0.7, zoom - 0.12); });
     if (pz) pz.addEventListener("click", () => { paused = !paused; pz.textContent = paused ? "▶" : "⏸"; });
+    document.querySelectorAll("#globeMetric button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#globeMetric button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); metric = b.dataset.metric;
+      const title = document.getElementById("globeTitle");
+      if (title) title.textContent = metric === "unique" ? "Peta 3D 94 Negara: Judul Unik 2021-2026" : "Peta 3D 94 Negara: Rekor Minggu 2021-2026";
+    }));
     const chips = document.getElementById("countryChips");
     if (chips) {
-      const topCountries = [...D.countries].sort((a, b) => b.topWeeks - a.topWeeks).slice(0, 10);
-      chips.innerHTML = topCountries.map(c => `<button class="chip" data-name="${c.name}">${c.name} · ${c.topWeeks} mgg</button>`).join("");
+      const featured = ["Indonesia", "South Korea", "Japan", "United States", "United Kingdom", "India", "Brazil"];
+      chips.innerHTML = featured.map(name => `<button class="chip" data-name="${name}">${indoNames[name] || name}</button>`).join("");
       chips.addEventListener("click", e => {
         const btn = e.target.closest(".chip");
         if (!btn) return;
@@ -307,6 +327,8 @@
         if (c) selectCountry(c);
       });
     }
+    const idn = D.countries.find(c => c.name === "Indonesia");
+    if (idn) selectCountry(idn);
   })();
 
 

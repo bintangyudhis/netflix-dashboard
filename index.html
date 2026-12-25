@@ -7,7 +7,7 @@
 <meta name="description" content="Dashboard jam tayang Netflix Global Top 10 dari data resmi Netflix Tudum, 2021 sampai 2026, dengan peta globe 3D 94 negara.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="masthead">
@@ -82,15 +82,15 @@
   <section class="card globe-card" id="globe">
     <div class="globe-head">
       <div>
-        <h2>Peta 3D, 94 negara Top 10</h2>
-        <p class="card-note">Seret untuk memutar globe. Tinggi pilar menunjukkan berapa minggu judul terkuat negara itu bertahan di peringkat 1. Klik pilar atau nama negara untuk detailnya.</p>
+        <h2 id="globeTitle">Peta 3D 94 Negara: Judul Unik 2021-2026</h2>
+        <p class="card-note">Seret untuk memutar globe. Pilar kuning rekor TV, pilar merah rekor Film. Klik pilar atau nama negara untuk detailnya.</p><div class="segmented globe-metric" id="globeMetric"><button data-metric="record">Rekor Minggu</button><button class="active" data-metric="unique">Judul Unik</button></div>
       </div>
     </div>
     <div class="globe-split">
-      <div class="globe-wrap"><canvas id="globeCanvas" aria-label="Globe 3D negara Netflix Top 10"></canvas><p class="globe-hint">Seret untuk putar, klik pilar negara</p><div class="globe-controls"><button id="globeZoomIn" aria-label="Perbesar globe">+</button><button id="globeZoomOut" aria-label="Perkecil globe">−</button><button id="globePause" aria-label="Jeda putaran globe">⏸</button></div></div>
+      <div class="globe-wrap"><canvas id="globeCanvas" aria-label="Globe 3D negara Netflix Top 10"></canvas><p class="globe-hint">Seret untuk putar, klik negara atau pilar</p><div class="globe-legend"><span><i class="dot amber-dot"></i>Rekor TV</span><span><i class="dot red-dot"></i>Rekor Film</span><span><i class="dot white-dot"></i>Dipilih</span></div><div class="globe-controls"><button id="globeZoomIn" aria-label="Perbesar globe">+</button><button id="globeZoomOut" aria-label="Perkecil globe">−</button><button id="globePause" aria-label="Jeda putaran globe">⏸</button></div></div>
       <div class="globe-detail">
         <div class="country-chips" id="countryChips"></div>
-        <p class="globe-info" id="globeInfoSide">Pilih negara untuk melihat judul terkuatnya.</p>
+        <div id="globeDetail"></div>
       </div>
     </div>
   </section>
