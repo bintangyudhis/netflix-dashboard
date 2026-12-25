@@ -56,7 +56,7 @@
   });
 
   function filtered(category) {
-    return category === "all" ? D.top : D.top.filter(t => t.category === category);
+    return category === "all" ? D.top : (D.topByCategory[category] || []);
   }
 
   function renderBar(category) {
