@@ -229,3 +229,14 @@ td .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78
 .top5-row .rank{color:var(--muted);font-family:ui-monospace,Menlo,monospace}
 .top5-row .ttl{font-weight:600;flex:1}
 .top5-row .wks{color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:.88rem}
+
+/* Kartu dataset poster film 3D, tanpa ikon dan angka hantu */
+.method-card{display:flex;gap:0;padding:0;min-height:210px;background:#0d0f14}
+.method-card::before,.method-card::after{display:none}
+.method-poster{width:138px;flex:none;object-fit:cover;transform:perspective(700px) rotateY(14deg) scale(1.04);transform-origin:left center;box-shadow:18px 0 34px rgba(0,0,0,.55);transition:transform .45s ease}
+.method-card:hover .method-poster{transform:perspective(700px) rotateY(0deg) scale(1.08)}
+.method-body{padding:24px 26px;position:relative;z-index:1}
+.method-body h3{margin:0 0 10px;font-size:1.18rem}
+.method-body p{color:var(--muted);line-height:1.65;margin:0}
+.method-meta{margin-top:16px!important;color:#ff8a91!important;font-weight:700;font-size:.88rem}
+@media (max-width:640px){.method-poster{width:96px}.method-body{padding:18px}}
