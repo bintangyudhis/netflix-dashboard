@@ -381,7 +381,7 @@
     const indoNames = { Indonesia: "Indonesia", "South Korea": "Korea Selatan", Japan: "Jepang", "United States": "Amerika Serikat", "United Kingdom": "Inggris Raya", India: "India", Brazil: "Brasil" };
     function selectCountry(c) {
       selected = c;
-      targetRot = -c.lon * Math.PI / 180;
+      paused = true; const pb=document.getElementById("globePause"); if(pb) pb.textContent="▶";
       const latTxt = Math.abs(c.lat).toFixed(1).replace(".", ",") + "°" + (c.lat < 0 ? "S" : "N");
       const lonTxt = Math.abs(c.lon).toFixed(1).replace(".", ",") + "°" + (c.lon < 0 ? "W" : "E");
       const detail = document.getElementById("globeDetail");

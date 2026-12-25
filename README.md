@@ -38,4 +38,7 @@ Buka index.html langsung di browser, atau pakai Live Server di VS Code.
 
 ## Anggota
 
+- Wildan Daffa' Hakim Putra Antara (2311102055)
+- Alfin Ilham Berlianto (2311102047)
 - Bintang Yudhistira (2311102052)
+- Ahmad Titana Pramudya (2311102042)
