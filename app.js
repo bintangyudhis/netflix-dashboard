@@ -26,9 +26,17 @@
     data: {
       labels: D.quarters,
       datasets: Object.keys(COLORS).map(cat => ({
-        label: D.labels[cat], data: D.trend[cat],
-        borderColor: COLORS[cat], backgroundColor: COLORS[cat],
-        borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: 0.35
+        label: D.labels[cat], data: D.trend[cat], category: cat,
+        borderColor: COLORS[cat],
+        backgroundColor: ctx => {
+          const { chart } = ctx, area = chart.chartArea;
+          if (!area) return COLORS[cat] + "33";
+          const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+          g.addColorStop(0, COLORS[cat] + "55"); g.addColorStop(1, COLORS[cat] + "00");
+          return g;
+        },
+        fill: true, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5,
+        pointHoverBackgroundColor: COLORS[cat], pointHoverBorderColor: "#fff", tension: 0.35
       }))
     },
     options: {
@@ -43,7 +51,7 @@
     type: "doughnut",
     data: {
       labels: Object.keys(COLORS).map(c => D.labels[c]),
-      datasets: [{ data: Object.keys(COLORS).map(c => Math.round(D.share[c] / 1e6)), backgroundColor: Object.values(COLORS), borderColor: "#17171d", borderWidth: 3 }]
+      datasets: [{ data: Object.keys(COLORS).map(c => Math.round(D.share[c] / 1e6)), backgroundColor: Object.values(COLORS), borderColor: "#12151b", borderWidth: 3, hoverOffset: 10 }]
     },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: "58%",
@@ -111,22 +119,57 @@
 
   const select = document.getElementById("categorySelect");
   const search = document.getElementById("searchInput");
+  function activeCategories() {
+    return Object.keys(COLORS).filter(cat =>
+      (formatSel === "all" || cat.startsWith(formatSel)) &&
+      (langSel === "all" || cat.includes(`(${langSel})`)));
+  }
+  function updateTrendPie() {
+    if (!hasChart) return;
+    const cats = activeCategories();
+    lineChart.data.datasets = cats.map(cat => ({
+      label: D.labels[cat], data: D.trend[cat], category: cat,
+      borderColor: COLORS[cat],
+      backgroundColor: ctx => {
+        const { chart } = ctx, area = chart.chartArea;
+        if (!area) return COLORS[cat] + "33";
+        const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+        g.addColorStop(0, COLORS[cat] + "55"); g.addColorStop(1, COLORS[cat] + "00");
+        return g;
+      },
+      fill: true, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5,
+      pointHoverBackgroundColor: COLORS[cat], pointHoverBorderColor: "#fff", tension: 0.35
+    }));
+    lineChart.update();
+    pieChart.data.labels = cats.map(c => D.labels[c]);
+    pieChart.data.datasets[0].data = cats.map(c => Math.round(D.share[c] / 1e6));
+    pieChart.data.datasets[0].backgroundColor = cats.map(c => COLORS[c]);
+    pieChart.update();
+    const total = cats.reduce((s, c) => s + D.share[c], 0);
+    const topCat = cats.reduce((a, c) => D.share[c] > D.share[a] ? c : a, cats[0]);
+    const note = document.getElementById("pieNote");
+    if (note) note.textContent = cats.length === 4
+      ? "Porsi jam tayang 2021 sampai 2026. TV Inggris paling besar, 41,8 persen."
+      : `Menampilkan ${cats.map(c => D.labels[c]).join(" dan ")}. Total ${(total / 1e9).toFixed(1).replace(".", ",")} miliar jam, terbesar ${D.labels[topCat]}.`;
+  }
   function refresh() {
     renderBar(select.value);
     renderScatter(select.value);
     renderTable(select.value, search.value.trim());
+    updateTrendPie();
   }
   let formatSel = "all", langSel = "all";
   function applySegmented() {
     select.value = (formatSel === "all" || langSel === "all") ? "all" : `${formatSel} (${langSel})`;
     // format atau bahasa saja: saring dari data gabungan
     if ((formatSel === "all") !== (langSel === "all")) {
-      const rows = D.top.filter(t =>
-        (formatSel === "all" || t.category.startsWith(formatSel)) &&
-        (langSel === "all" || t.category.includes(`(${langSel})`)));
+      const rows = activeCategories()
+        .flatMap(cat => D.topByCategory[cat] || [])
+        .sort((a, b) => b.hours - a.hours);
       renderBarRows(rows, "12 judul terpopuler, " + (formatSel === "all" ? (langSel === "English" ? "Inggris" : "Non-Inggris") : (formatSel === "Films" ? "Film" : "TV")));
       renderScatterRows(rows);
       renderTableRows(rows, search.value.trim());
+      updateTrendPie();
       return;
     }
     refresh();
