@@ -338,12 +338,33 @@
       if (moved > 6) return;
       const r = canvas.getBoundingClientRect();
       const mx = (e.clientX - r.left) * dpr, my = (e.clientY - r.top) * dpr;
-      let best = null, bestD = 26 * dpr;
+      // 1) klik pilar
+      let best = null, bestD = 70 * dpr;
       for (const p of pillars) {
         const d = Math.hypot(p.x - mx, p.y - my);
         if (d < bestD) { bestD = d; best = p.c; }
       }
-      if (best) selectCountry(best);
+      if (best) { selectCountry(best); return; }
+      // 2) klik area daratan: balikkan proyeksi ke lon/lat, ambil negara terdekat
+      const W = canvas.width, H = canvas.height;
+      const R = Math.min(W, H) * 0.36 * zoom, cx = W / 2, cy = H / 2;
+      const x = (mx - cx) / R, y = (cy - my) / R;
+      const rho2 = x * x + y * y;
+      if (rho2 > 1) return;
+      const z = Math.sqrt(1 - rho2);
+      const sinPhi = y * Math.cos(tilt) + z * Math.sin(tilt);
+      const phi = Math.asin(Math.max(-1, Math.min(1, sinPhi)));
+      const lam = Math.atan2(x, z * Math.cos(tilt) - y * Math.sin(tilt));
+      const clickLat = phi * 180 / Math.PI;
+      let clickLon = (lam - rot) * 180 / Math.PI;
+      clickLon = ((clickLon + 540) % 360) - 180;
+      let near = null, nearD = 1e9;
+      for (const c of D.countries) {
+        const dLon = Math.min(Math.abs(c.lon - clickLon), 360 - Math.abs(c.lon - clickLon));
+        const d = Math.hypot(dLon * Math.cos(clickLat * Math.PI / 180), c.lat - clickLat);
+        if (d < nearD) { nearD = d; near = c; }
+      }
+      if (near && nearD < 28) selectCountry(near);
     });
     const flagEmoji = iso => iso.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
     const indoNames = { Indonesia: "Indonesia", "South Korea": "Korea Selatan", Japan: "Jepang", "United States": "Amerika Serikat", "United Kingdom": "Inggris Raya", India: "India", Brazil: "Brasil" };
